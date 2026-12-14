@@ -23,6 +23,7 @@ window.ALCEDO_DATA = {
     { date: "2026.09", text: "ファイナリストに選出（486チーム中24）" },
     { date: "2026.10.17", text: "Final Stage で東京RPG を発表" },
     { date: "2026.10.24–25", text: "JPHACKS 2026 Hack Day（東京B会場）。Astera で Hack Day Audience Award" },
+    { date: "2026.12.14", text: "TRY & DISCOVER NOW! AWARD 最終選考に出場" },
     { date: "2027.03.27", text: "都知事杯 Demo Day（予定）" },
     { date: "次の駅", text: "まだ決まっていない。", next: true }
   ],

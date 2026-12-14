@@ -102,6 +102,7 @@
   safe('journey-render', function () {
     var ol = $('#stations');
     if (!ol || !D || !Array.isArray(D.journey)) return;
+    ol.style.setProperty('--n', String(D.journey.length));
     D.journey.forEach(function (j) {
       ol.appendChild(h('li', { 'class': 'station' + (j.next ? ' station--next' : '') },
         h('span', { 'class': 'station__dot', 'aria-hidden': 'true' }),

@@ -10,6 +10,11 @@
   --navy: #10264A;
   --ink: #1B2B45;
   --ink-soft: #4A5A75;
+  /* オープニングの晴天の空 */
+  --sky-top: #1F7FE0;
+  --sky-mid: #58AEF2;
+  --sky-low: #CDE8FB;
+  --sky-sun: #FFFFFF;
 
   --font-display: "Dela Gothic One", "Zen Maru Gothic", sans-serif;
   --font-body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
@@ -278,15 +283,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rail__line { stroke: var(--blue-pale); stroke-width: 2; }
 .rail__sleepers { stroke: var(--blue); stroke-width: 22; stroke-dasharray: 4 14; }
 .rail .rail__v { display: none; }
-.stations { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; z-index: 1; }
+.stations { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); position: relative; z-index: 1; }
 .station { position: relative; padding-top: 44px; padding-right: 16px; }
 .station__dot { position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); outline: 3px solid var(--navy); transition: background .3s; }
 .station.is-passed .station__dot { background: var(--orange); }
 .station--next .station__dot { animation: blink 1.2s ease-in-out infinite; }
 .station__date { font: 600 .8rem/1.4 var(--font-en); letter-spacing: .06em; color: var(--blue-pale); }
 .station__text { margin-top: .5em; font-size: .875rem; line-height: 1.75; }
-.js:not(.rm) .station__body { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
-.js:not(.rm) .station.is-passed .station__body, .js:not(.rm) .station--next .station__body { opacity: 1; transform: none; }
+/* 駅の本文は最初から全部見せる。スクロールで動くのは新幹線と駅の点の色だけ */
+.jphoto { margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); gap: clamp(16px, 3vw, 36px); align-items: end; }
+.jphoto img { display: block; width: 100%; height: auto; outline: 3px solid var(--cream-2); }
+.jphoto figcaption { font-size: .875rem; line-height: 1.75; color: var(--blue-pale); border-top: 2px solid var(--blue-pale); padding-top: .6em; }
 .train--j { z-index: 2; width: clamp(120px, 13vw, 180px); }
 .js:not(.rm) .train--j { opacity: 0; }
 @keyframes blink { 50% { opacity: .25; } }
@@ -314,19 +321,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .member-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .member:nth-child(4) { margin-top: 20px; }
   .member:nth-child(5) { margin-top: 70px; }
-  .stations { grid-template-columns: repeat(7, minmax(110px, 1fr)); }
 }
-@media (max-width: 900px) {
-  .about__grid { grid-template-columns: minmax(0, 1fr); }
-  .about__fig { max-width: 520px; }
-  .jtrack { padding-left: 0; }
+@media (max-width: 1100px) {
   .rail { left: 0; right: auto; top: 0; bottom: 0; }
   .rail .rail__h { display: none; }
   .rail .rail__v { display: block; height: 100%; }
   .stations { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .station { padding: 0 0 0 52px; }
   .station__dot { top: 2px; left: 0; }
-  .station:nth-child(even) { margin-left: 0; }
+}
+@media (max-width: 900px) {
+  .jphoto { grid-template-columns: minmax(0, 1fr); }
+  .about__grid { grid-template-columns: minmax(0, 1fr); }
+  .about__fig { max-width: 520px; }
 }
 @media (max-width: 760px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr); }
@@ -360,7 +367,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ===== 飛翔レイヤー ===== */
 .flight { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
 .rm .flight { display: none; }
-.flight__veil { position: absolute; inset: 0; background: var(--cream); }
+.flight__veil { position: absolute; inset: 0; background: radial-gradient(60vmax 60vmax at 88% -8%, var(--sky-sun), transparent 60%), linear-gradient(var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-low) 100%); }
+.flight__feather { position: absolute; left: 0; top: 0; width: clamp(48px, 6.5vw, 96px); height: auto; opacity: 0; will-change: transform, opacity; transform: translate(-200vw, 0); }
 .flight__bird { position: absolute; left: 0; top: 0; will-change: transform, opacity; transform: translate(-200vw, 0); }
 .fb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: bob .46s ease-in-out infinite alternate; }
 .fb--2 { opacity: 0; }
