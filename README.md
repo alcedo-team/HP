@@ -41,3 +41,7 @@ python3 -m http.server 8787
 ## 公開（GitHub Pages）
 
 リポジトリ `alcedo-team/HP` の Settings → Pages で、ブランチ `main` の `/ (root)` を指定済み。相対パスだけで組んであるので、サブパス（`/HP/`）配信でも動く。
+
+## 更新するとき
+
+`css/style.css` か `js/*.js` を変えたら、`index.html` の `?v=...`（4か所）も新しい値に変える。変えないと、スマホが古い CSS や JS を保持したまま表示して崩れることがある。
