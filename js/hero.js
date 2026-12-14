@@ -35,8 +35,9 @@
     var FLY = 0.85 * SPEED;         // 鳥が画面を横切る時間。新幹線のように一瞬で抜ける
         var FALL = 3.0 * SPEED;         // 羽根が画面の上から下まで落ちる時間
     var FEATHER_X = 0.5;            // 羽根が落ちてくる横位置（画面幅に対する比）
-    var TRAIL_TEXT = 'Alcedo';      // 鳥の軌跡に出す文字
-    var TRAIL_STAGGER = 0.09;       // 1文字ずつ出す間隔（秒）
+    var TRAIL_TEXT = 'Alcedo';      // 鳥が飛び去ったあとに出す文字
+    var TRAIL_STAGGER = 0.045;      // 1文字ずつ出す間隔（秒）。A から o まで一気に
+    var TRAIL_IN = 0.2;             // 1文字が滑り込む時間（秒）
     var FADE = 0.7;                 // 空が晴れてページが見えるまで
     var FADE_AT_FALL = 0.72;        // 羽根の落下がここまで進んだら空を晴らし始める
     var BANG_DELAY = 0.6;           // ページが見えてから「？」→「！」まで
@@ -79,29 +80,18 @@
     var F0 = { x: FEATHER_X * W, y: -0.08 * H }; // 羽根は画面の一番上から落ちてくる
     var fallDist = H * 1.08 - F0.y;
 
-    // 鳥の軌跡に沿って文字を出す（SVG の textPath。鳥が飛び去ったあと、羽根と同時に）
-    var trail = null;
+    // 鳥が飛び去ったあと、画面中央に横書きでチーム名を出す（A から o へ、しゅっと走らせる）
+    var trail = null, letters = [];
     try {
-      var NS = 'http://www.w3.org/2000/svg';
-      trail = document.createElementNS(NS, 'svg');
-      trail.setAttribute('class', 'flight__trail');
-      trail.setAttribute('width', String(W)); trail.setAttribute('height', String(H));
-      trail.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      var path = document.createElementNS(NS, 'path');
-      path.setAttribute('id', 'flightPath'); path.setAttribute('fill', 'none');
-      path.setAttribute('d', 'M' + P0.x + ' ' + P0.y + ' C' + C1.x + ' ' + C1.y + ' ' + C2.x + ' ' + C2.y + ' ' + P3.x + ' ' + P3.y);
-      var text = document.createElementNS(NS, 'text');
-      text.setAttribute('font-size', String(clamp(W * 0.13, 56, 170)));
-      var tp = document.createElementNS(NS, 'textPath');
-      tp.setAttribute('href', '#flightPath'); tp.setAttribute('startOffset', '50%'); tp.setAttribute('text-anchor', 'middle');
-      Array.from(TRAIL_TEXT).forEach(function (ch, i) {
-        var ts = document.createElementNS(NS, 'tspan');
-        ts.textContent = ch; ts.setAttribute('fill-opacity', '0');
-        tp.appendChild(ts);
+      trail = document.createElement('div');
+      trail.className = 'flight__name';
+      Array.from(TRAIL_TEXT).forEach(function (ch) {
+        var sp = document.createElement('span');
+        sp.textContent = ch; sp.style.opacity = '0';
+        trail.appendChild(sp); letters.push(sp);
       });
-      text.appendChild(tp); trail.appendChild(path); trail.appendChild(text);
       layer.insertBefore(trail, bird);
-    } catch (e) { trail = null; /* 文字が出せなくても演出は続ける */ }
+    } catch (e) { trail = null; letters = []; /* 文字が出せなくても演出は続ける */ }
 
     var l1 = document.querySelector('[data-hero="l1"]');
     var l2 = document.querySelector('[data-hero="l2"]');
@@ -124,10 +114,12 @@
       // 鳥が飛び去ったら、軌跡の文字を出し、同時に羽根が一番上から左右に振れながら落ちてくる
       var tf = t - FLY;
       if (trail && tf >= 0) {
-        // 1文字ずつ、鳥が通った順に出す（CSS アニメーションに頼らず属性で制御する）
-        var spans = trail.getElementsByTagName('tspan');
-        for (var i = 0; i < spans.length; i++) {
-          spans[i].setAttribute('fill-opacity', String(clamp((tf - i * TRAIL_STAGGER) / 0.3, 0, 1)));
+        // 左から順に、右へ滑り込みながら出す（CSS アニメーションに頼らずここで制御する）
+        for (var i = 0; i < letters.length; i++) {
+          var lk = clamp((tf - i * TRAIL_STAGGER) / TRAIL_IN, 0, 1);
+          var le = 1 - Math.pow(1 - lk, 3);
+          letters[i].style.opacity = String(le);
+          letters[i].style.transform = 'translateX(' + ((1 - le) * -0.7) + 'em) skewX(' + ((1 - le) * -24) + 'deg)';
         }
       }
       var fk = featherOk ? clamp(tf / FALL, 0, 1) : (tf >= 0 ? 1 : 0);
