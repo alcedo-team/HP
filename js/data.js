@@ -25,7 +25,7 @@ window.ALCEDO_DATA = {
     { date: "2026.10.24–25", text: "JPHACKS 2026 Hack Day（東京B会場）。Astera で Hack Day Audience Award" },
     { date: "2026.12.14", text: "TRY & DISCOVER NOW! AWARD 最終選考に出場" },
     { date: "2027.03.27", text: "都知事杯 Demo Day（予定）" },
-    { date: "次の駅", text: "次のハッカソンに向けて開発中。", next: true }
+    { date: "次の駅", text: "次のハッカソンに向けて開発中", next: true }
   ],
 
   // 作品の数字（values は個別にカウントアップする）
