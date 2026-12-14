@@ -33,7 +33,7 @@
     // 時間（秒）。同じタブでの再訪は全体を短くする
     var SPEED = seen ? 0.55 : 1;
     var FLY = 0.85 * SPEED;         // 鳥が画面を横切る時間。新幹線のように一瞬で抜ける
-        var FALL = 2.6 * SPEED;         // 羽根が画面の上から下まで落ちる時間
+        var FALL = 3.4 * SPEED;         // 羽根が画面の上から下まで落ちる時間
     var FEATHER_X = 0.5;            // 羽根が落ちてくる横位置（画面幅に対する比）
     var TRAIL_TEXT = 'Alcedo';      // 鳥が飛び去ったあとに出す文字
     var TRAIL_STAGGER = 0.045;      // 1文字ずつ出す間隔（秒）。A から o まで一気に
