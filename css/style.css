@@ -288,7 +288,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .station__dot { position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); outline: 3px solid var(--navy); transition: background .3s; }
 .station.is-passed .station__dot { background: var(--orange); }
 .station--next .station__dot { animation: blink 1.2s ease-in-out infinite; }
-.station__date { font: 600 .8rem/1.4 var(--font-en); letter-spacing: .06em; color: var(--blue-pale); }
+.station__date { font: 600 .72rem/1.4 var(--font-en); letter-spacing: .01em; color: var(--blue-pale); white-space: nowrap; } /* 1行に収めて、本文の開始位置を全駅でそろえる */
 .station__text { margin-top: .5em; font-size: .875rem; line-height: 1.75; }
 /* 駅の本文は最初から全部見せる。スクロールで動くのは新幹線と駅の点の色だけ */
 .jphoto { margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); gap: clamp(16px, 3vw, 36px); align-items: end; }
