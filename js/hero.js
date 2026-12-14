@@ -33,8 +33,10 @@
     // 時間（秒）。同じタブでの再訪は全体を短くする
     var SPEED = seen ? 0.55 : 1;
     var FLY = 0.85 * SPEED;         // 鳥が画面を横切る時間。新幹線のように一瞬で抜ける
-    var FEATHER_AT = 0.52;          // 鳥の行程のこの位置で羽根が離れる
-    var FALL = 3.6 * SPEED;         // 羽根が落ちる時間。鳥の速さとの対比でゆっくり
+        var FALL = 3.0 * SPEED;         // 羽根が画面の上から下まで落ちる時間
+    var FEATHER_X = 0.5;            // 羽根が落ちてくる横位置（画面幅に対する比）
+    var TRAIL_TEXT = 'Alcedo';      // 鳥の軌跡に出す文字
+    var TRAIL_STAGGER = 0.09;       // 1文字ずつ出す間隔（秒）
     var FADE = 0.7;                 // 空が晴れてページが見えるまで
     var FADE_AT_FALL = 0.72;        // 羽根の落下がここまで進んだら空を晴らし始める
     var BANG_DELAY = 0.6;           // ページが見えてから「？」→「！」まで
@@ -74,13 +76,37 @@
     // 軌道: 左下の画面外 → 右上の画面外へ抜ける
     var P0 = { x: -0.14 * W, y: 1.10 * H }, C1 = { x: 0.20 * W, y: 0.95 * H };
     var C2 = { x: 0.58 * W, y: 0.46 * H }, P3 = { x: 1.16 * W, y: -0.16 * H };
-    var F0 = bez(P0, C1, C2, P3, FEATHER_AT); // 羽根が離れる位置
-    var fallDist = H * 1.05 - F0.y;
+    var F0 = { x: FEATHER_X * W, y: -0.08 * H }; // 羽根は画面の一番上から落ちてくる
+    var fallDist = H * 1.08 - F0.y;
+
+    // 鳥の軌跡に沿って文字を出す（SVG の textPath。鳥が飛び去ったあと、羽根と同時に）
+    var trail = null;
+    try {
+      var NS = 'http://www.w3.org/2000/svg';
+      trail = document.createElementNS(NS, 'svg');
+      trail.setAttribute('class', 'flight__trail');
+      trail.setAttribute('width', String(W)); trail.setAttribute('height', String(H));
+      trail.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('id', 'flightPath'); path.setAttribute('fill', 'none');
+      path.setAttribute('d', 'M' + P0.x + ' ' + P0.y + ' C' + C1.x + ' ' + C1.y + ' ' + C2.x + ' ' + C2.y + ' ' + P3.x + ' ' + P3.y);
+      var text = document.createElementNS(NS, 'text');
+      text.setAttribute('font-size', String(clamp(W * 0.13, 56, 170)));
+      var tp = document.createElementNS(NS, 'textPath');
+      tp.setAttribute('href', '#flightPath'); tp.setAttribute('startOffset', '50%'); tp.setAttribute('text-anchor', 'middle');
+      Array.from(TRAIL_TEXT).forEach(function (ch, i) {
+        var ts = document.createElementNS(NS, 'tspan');
+        ts.textContent = ch; ts.setAttribute('fill-opacity', '0');
+        tp.appendChild(ts);
+      });
+      text.appendChild(tp); trail.appendChild(path); trail.appendChild(text);
+      layer.insertBefore(trail, bird);
+    } catch (e) { trail = null; /* 文字が出せなくても演出は続ける */ }
 
     var l1 = document.querySelector('[data-hero="l1"]');
     var l2 = document.querySelector('[data-hero="l2"]');
     var others = heroItems.filter(function (el) { return el !== l1 && el !== l2; });
-    var done = { open: false, bang: false, fin: false };
+    var done = { open: false, bang: false, fin: false, trail: false };
     var start = null;
 
     function frame(now) {
@@ -95,8 +121,15 @@
       bird.style.transform = 'translate(' + (pos.x - baseW / 2) + 'px,' + (pos.y - baseH / 2) + 'px) rotate(' + rot + 'deg)';
       if (k >= 1) bird.style.opacity = '0';
 
-      // 羽根: 鳥が通り過ぎた位置から、左右に振れながら落ちる
-      var tf = t - FLY * FEATHER_AT;
+      // 鳥が飛び去ったら、軌跡の文字を出し、同時に羽根が一番上から左右に振れながら落ちてくる
+      var tf = t - FLY;
+      if (trail && tf >= 0) {
+        // 1文字ずつ、鳥が通った順に出す（CSS アニメーションに頼らず属性で制御する）
+        var spans = trail.getElementsByTagName('tspan');
+        for (var i = 0; i < spans.length; i++) {
+          spans[i].setAttribute('fill-opacity', String(clamp((tf - i * TRAIL_STAGGER) / 0.3, 0, 1)));
+        }
+      }
       var fk = featherOk ? clamp(tf / FALL, 0, 1) : (tf >= 0 ? 1 : 0);
       if (featherOk && tf >= 0) {
         var phase = fk * SWAY_CYCLES * 2 * Math.PI;
@@ -110,10 +143,11 @@
       }
 
       // 空を晴らしてページを開く
-      var openAt = FLY * FEATHER_AT + (featherOk ? FALL * FADE_AT_FALL : (1 - FEATHER_AT) * FLY);
+      var openAt = FLY + (featherOk ? FALL * FADE_AT_FALL : 1.2);
       var vk = clamp((t - openAt) / FADE, 0, 1);
       veil.style.opacity = String(1 - vk);
       if (feather && vk > 0) feather.style.opacity = String(1 - vk);
+      if (trail && vk > 0) trail.style.opacity = String(1 - vk);
 
       if (!done.open && t >= openAt) {
         done.open = true;
